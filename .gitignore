@@ -37,9 +37,11 @@ Thumbs.db
 .ipynb_checkpoints/
 
 # ---- SPAN data files (large; not distributed with the package) ----
-# Ship the library, not exchange data. Remove these lines if you intend to
-# commit sample data for tests.
+# Ship the library, not exchange data. Remove/escape-hatch these lines, if
+# you intend to commit sample data for tests (though try to limit to only
+# small *synthetic* data files, as real exchange files are ~50 MB).
 *.spn
+!tests/**/*.spn
 *.zip
 nsccl.*/
 NSE LotSize.csv
