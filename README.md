@@ -95,3 +95,9 @@ SPAN® is a registered trademark of Chicago Mercantile Exchange Inc. All other
 trademarks are the property of their respective owners. Any names are used only
 for identification/descriptive purposes (nominative use) and do not imply any
 affiliation, endorsement, or license.
+
+## Openflare Technologies Ecosystem
+
+This project is part of the **Openflare Technologies Ecosystem**, created by **Rajandran R** and developed and maintained by **Openflare Technologies**.
+
+Website: [openflare.in](https://openflare.in)
