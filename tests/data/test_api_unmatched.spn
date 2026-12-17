@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Minimal synthetic SPAN risk-parameter file (CME fileFormat 4.00) for the
+  test suite: one NIFTY combined commodity with a PHY spot price and a
+  single 23550 CE (expiry 2026-06-30). All values are synthetic; the
+  structure follows the XSD at the repo root (spanrisk.xml).
+-->
+<spanFile>
+ <fileFormat>4.00</fileFormat>
+ <created>20260529193000</created>
+ <pointInTime>
+  <date>20260529</date>
+  <isSetl>1</isSetl>
+  <clearingOrg>
+   <ec>NSE</ec>
+   <exchange>
+    <phyPf>
+     <pfId>1</pfId>
+     <pfCode>NIFTY</pfCode>
+     <phy>
+      <cId>1</cId>
+      <pe>00000000</pe>
+      <p>23547.75</p>
+     </phy>
+    </phyPf>
+    <oopPf>
+     <pfId>2</pfId>
+     <pfCode>NIFTY</pfCode>
+     <series>
+      <pe>20260630</pe>
+      <opt>
+       <cId>1</cId>
+       <o>C</o>
+       <k>23550</k>
+       <p>437.70</p>
+       <d>0.52</d>
+       <v>0.15</v>
+       <ra>
+        <a>-30.5</a><a>25.25</a><a>-120.0</a><a>-70.5</a>
+        <a>90.0</a><a>60.75</a><a>-260.0</a><a>-210.5</a>
+        <a>160.25</a><a>140.0</a><a>-420.5</a><a>-380.0</a>
+        <a>210.5</a><a>200.25</a><a>-300.0</a><a>120.5</a>
+        <d>0.52</d>
+       </ra>
+      </opt>
+     </series>
+    </oopPf>
+   </exchange>
+  </clearingOrg>
+ </pointInTime>
+</spanFile>

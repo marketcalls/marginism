@@ -25,7 +25,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional
 
-from .calculator import SpanCalculator
+from .calculator import MarginResult, SpanCalculator
 from .portfolio import Position
 from .symbols import SymbolResolver
 
@@ -139,6 +139,24 @@ class RiskEngine:
         option_premium = max(0.0, result.net_option_value)
         return span, exposure, option_premium, additional
 
+    def _calculate_strict(
+        self, positions: List[Position], as_of_date: Optional[str] = None
+    ) -> MarginResult:
+        """``calculate()`` that raises when any position fails to resolve.
+
+        An unresolvable leg (bad strike/expiry/symbol) must be an error —
+        never a silent 0-margin contribution to a "success" payload, which
+        would under-state the basket's real requirement by that leg's
+        entire SPAN+ELM.
+        """
+        result = self.calc.calculate(positions, as_of_date=as_of_date)
+        if result.unmatched:
+            notes = "; ".join(
+                p.note for p in result.positions if not p.matched
+            )
+            raise KeyError(f"position not found in SPAN file: {notes}")
+        return result
+
     def basket(
         self,
         orders: List[Dict[str, Any]],
@@ -149,6 +167,9 @@ class RiskEngine:
 
         ``as_of_date`` (trading date) drives the expiry-day ELM add-on; it
         defaults to the SPAN file's business date.
+
+        Raises ``KeyError`` if any leg cannot be resolved to a contract in
+        the loaded SPAN file.
         """
         positions: List[Position] = []
         leg_blocks: List[Dict[str, Any]] = []
@@ -158,7 +179,8 @@ class RiskEngine:
         for order in orders:
             pos = self._to_position(order)
             positions.append(pos)
-            r = self.calc.calculate([pos], as_of_date=as_of_date)
+            # leg-by-leg validation fails fast: first unresolvable leg raises
+            r = self._calculate_strict([pos], as_of_date=as_of_date)
             span, exposure, prem, add = self._split(r)
             # per-order: a long option's "total" is its premium payable
             total = span + exposure + add + prem
@@ -168,7 +190,7 @@ class RiskEngine:
             sum_margin_only += span + exposure + add
 
         # ---- consolidated basket (with hedging benefit) -> final -----
-        R = self.calc.calculate(positions, as_of_date=as_of_date)
+        R = self._calculate_strict(positions, as_of_date=as_of_date)
         c_span, c_exp, c_prem, c_add = self._split(R)
         # Basket margin = SPAN + exposure + additional. Long-option premium is
         # already netted into SPAN via -NOV (matches the broker basket total);
@@ -194,11 +216,15 @@ class RiskEngine:
     def orders(
         self, orders: List[Dict[str, Any]], as_of_date: Optional[str] = None
     ) -> Dict[str, Any]:
-        """Per-order margins, no netting (each leg standalone)."""
+        """Per-order margins, no netting (each leg standalone).
+
+        Raises ``KeyError`` if any leg cannot be resolved to a contract in
+        the loaded SPAN file.
+        """
         out = []
         for order in orders:
             pos = self._to_position(order)
-            r = self.calc.calculate([pos], as_of_date=as_of_date)
+            r = self._calculate_strict([pos], as_of_date=as_of_date)
             span, exposure, prem, add = self._split(r)
             total = span + exposure + add + prem
             out.append(_leg_block(self._label(order), order.get("exchange", "NFO"),
